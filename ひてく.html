@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ツムツム風パズル - スキルレベル15体仕様</title>
+<style>
+html, body {
+width: 100%;
+height: 100%;
+margin: 0;
+overflow: hidden;
+background: #f0f4f8;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+font-family: sans-serif;
+user-select: none;
+-webkit-user-select: none;
+}
+
+#top-info {
+width: 350px;
+display: flex;
+justify-content: space-between;
+align-items: center;
+font-size: 13px;
+font-weight: bold;
+margin-bottom: 3px;
+color: #333;
+}
+
+.info-box {
+background: #fff;
+padding: 4px 8px;
+border-radius: 8px;
+box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+#level-display {
+color: #8e44ad;
+}
+
+#coin-display {
+color: #d35400;
+}
+
+#pause-btn {
+background: #e74c3c;
+color: white;
+border: none;
+border-radius: 8px;
+padding: 4px 8px;
+font-size: 13px;
+font-weight: bold;
+cursor: pointer;
+box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+outline: none;
+}
+
+#pause-btn:active {
+transform: scale(0.95);
+}
+
+#exp-container {
+width: 350px;
+height: 6px;
+background: #ddd;
+border-radius: 3px;
+margin-bottom: 6px;
+overflow: hidden;
+box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+}
+
+#exp-bar {
+width: 0%;
+height: 100%;
+background: linear-gradient(90deg, #9b59b6, #8e44ad);
+transition: width 0.3s ease;
+}
+
+#game-container {
+width: 350px;
+height: 450px;
+background: #2c3e50;
+border-radius: 0 0 50px 50px;
+overflow: hidden;
+position: relative;
+box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+border: 4px solid #34495e;
+box-sizing: border-box;
+touch-action: none;
+}
+
+#game-container.fever {
+border-color: #ff007f;
+box-shadow: 0 0 20px #ff007f;
+}
+
+canvas {
+display: block;
+position: absolute;
+left: 0;
+top: -150px;
+}
+
+#bottom-ui {
+width: 350px;
+margin-top: 10px;
+display: flex;
+align-items: center;
+gap: 8px;
+}
+
+#skill-btn {
+width: 70px;
+height: 70px;
+border-radius: 50%;
+background: #95a5a6;
+border: 3px solid #7f8c8d;
+color: #fff;
+font-weight: bold;
+font-size: 13px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+cursor: not-allowed;
+box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+transition: transform 0.1s;
+outline: none;
+flex-shrink: 0;
+}
+
+#skill-btn.ready {
+background: linear-gradient(135deg, #9b59b6, #8e44ad);
+border-color: #f1c40f;
+cursor: pointer;
+box-shadow: 0 0 15px #9b59b6;
+animation: pulse 1s infinite alternate;
+}
+
+#skill-char-name {
+font-size: 10px;
+margin-bottom: 2px;
+color: #f1c40f;
+}
+
+@keyframes pulse {
+from {
+transform: scale(1);
+}
+to {
+transform: scale(1.08);
+}
+}
+
+#gauge-area {
+flex-grow: 1;
+}
+
+#fever-label {
+font-size: 13px;
+font-weight: bold;
+color: #e67e22;
+text-align: center;
+margin-bottom: 3px;
+}
+
+#fever-bg {
+width: 100%;
+height: 14px;
+background: #ddd;
+border-radius: 7px;
+overflow: hidden;
+}
+
+#fever-bar {
+width: 0%;
+height: 100%;
+background: linear-gradient(90deg, #ff7e5f, #feb47b);
+transition: width 0.4s;
+}
+
+#fever-bar.active {
+background: linear-gradient(90deg, #ff007f, #ffae00);
+transition: width 0.1s linear;
+}
+
+#shuffle-btn {
+width: 45px;
+height: 45px;
+border-radius: 50%;
+background: linear-gradient(135deg, #3498db, #2980b9);
+border: 2px solid #fff;
+color: #fff;
+font-size: 20px;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+outline: none;
+transition: transform 0.1s;
+flex-shrink: 0;
+}
+
+#shuffle-btn:active {
+transform: scale(0.9);
+}
+
+#item-btn {
+width: 45px;
+height: 45px;
+border-radius: 50%;
+background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+border: 2px solid #fff;
+color: #fff;
+font-size: 11px;
+font-weight: bold;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+outline: none;
+transition: transform 0.1s;
+flex-shrink: 0;
+text-align: center;
+line-height: 1.1;
+}
+
+#item-btn.active {
+background: linear-gradient(135deg, #e67e22, #d35400);
+border-color: #f1c40f;
+box-shadow: 0 0 10px #e67e22;
+}
+
+#item-btn:active {
+transform: scale(0.9);
+}
+
+#fever-popup, #skill-popup {
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%) scale(0);
+font-weight: 900;
+color: #fff;
+pointer-events: none;
+opacity: 0;
+transition: transform 0.4s, opacity 0.3s;
+z-index: 10;
+text-align: center;
+white-space: nowrap;
+}
+
+#fever-popup {
+font-size: 42px;
+text-shadow: 0 0 20px #ff007f;
+}
+
+#fever-popup.show {
+transform: translate(-50%, -50%) scale(1.2);
+opacity: 1;
+}
+
+#skill-popup {
+font-size: 24px;
+text-shadow: 0 0 20px #9b59b6;
+color: #f1c40f;
+}
+
+#skill-popup.show {
+transform: translate(-50%, -50%) scale(1.1);
+opacity: 1;
+}
+
+.overlay-screen {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(24, 32, 44, 0.95);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+color: white;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.3s ease;
+z-index: 30;
+}
+
+.overlay-screen.show {
+opacity: 1;
+pointer-events: auto;
+}
+
+#menu-title {
+font-size: 32px;
+font-weight: 900;
+color: #f1c40f;
+margin-bottom: 15px;
+cursor: pointer;
+}
+
+.stats-box {
+background: rgba(255, 255, 255, 0.1);
+padding: 10px;
+border-radius: 10px;
+font-weight: bold;
+margin-bottom: 20px;
+text-align: center;
+width: 80%;
+}
+
+.stats-box span {
+color: #ffea00;
+font-size: 20px;
+display: block;
+margin-top: 5px;
+}
+
+.menu-btn {
+width: 220px;
+padding: 12px 0;
+font-size: 16px;
+font-weight: bold;
+color: white;
+border: none;
+border-radius: 30px;
+margin-bottom: 12px;
+cursor: pointer;
+box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.menu-btn:active {
+transform: scale(0.95);
+}
+
+.btn-green { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+.btn-orange { background: linear-gradient(135deg, #e67e22, #d35400); }
+.btn-blue { background: linear-gradient(135deg, #3498db, #2980b9); }
+.btn-gray { background: linear-gradient(135deg, #95a5a6, #7f8c8d); }
+.btn-purple { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+.btn-red { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+
+.modal-box {
+background: #2c3e50;
+border: 3px solid #f1c40f;
+border-radius: 15px;
+padding: 20px;
+text-align: center;
+width: 85%;
+max-height: 85%;
+overflow-y: auto;
+}
+
+#gacha-result-text {
+font-size: 16px;
+font-weight: bold;
+margin: 15px 0;
+min-height: 50px;
+display: flex;
+align-items: center;
+justify-content: center;
+white-space: pre-line;
+}
+
+.char-item {
+background: #34495e;
+border: 2px solid #7f8c8d;
+border-radius: 10px;
+padding: 10px;
+margin-bottom: 10px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+.char-item.locked {
+opacity: 0.5;
+filter: grayscale(100%);
+pointer-events: none;
+}
+
+.char-item.selected {
+border-color: #f1c40f;
+background: rgba(241, 196, 15, 0.2);
+}
+
+.char-icon {
+width: 40px;
+height: 40px;
+border-radius: 50%;
+border: 2px solid #fff;
+}
+
+.char-info {
+flex-grow: 1;
+text-align: left;
+margin-left: 10px;
+}
+
+.char-name {
+font-size: 15px;
+font-weight: bold;
+color: #fff;
+}
+
+.char-skill {
+font-size: 11px;
+color: #bdc3c7;
+margin-top: 2px;
+}
+
+.select-char-btn {
+padding: 6px 12px;
+font-size: 12px;
+border-radius: 15px;
+border: none;
+background: #2ecc71;
+color: #fff;
+font-weight: bold;
+cursor: pointer;
+}
+
+#admin-input {
+width: 80%;
+padding: 10px;
+font-size: 15px;
+border-radius: 8px;
+border: 2px solid #f1c40f;
+text-align: center;
+margin: 15px 0;
+outline: none;
+}
+
+#admin-msg {
+font-size: 13px;
+font-weight: bold;
+margin-bottom: 15px;
+min-height: 20px;
+white-space: pre-line;
+}
+</style>
+</head>
+<body><div id="top-info">
+<div class="info-box" id="level-display">
+Lv.<span id="user-level">1</span>
+</div>
+
+<div class="info-box">
+TIME: <span id="time">60</span>
+</div>
+
+<div class="info-box" id="coin-display">
+COIN: <span id="coins">0</span>
+</div>
+
+<div class="info-box">
+SCORE: <span id="score">0</span>
+</div>
+
+<button id="pause-btn" title="メニューへ戻る">
+⏸️ メニュー
+</button>
+</div>
+
+<div id="exp-container">
+<div id="exp-bar"></div>
+</div>
+
+<div id="game-container">
+<canvas id="canvas" width="342" height="592"></canvas>
+
+<div id="main-menu-overlay" class="overlay-screen show">
+<div id="menu-title" title="5回連続タップで管理者モード">
+TSUM PUZZLE
+</div>
+
+<div class="stats-box">
+HIGH SCORE:
+<span id="menu-high-score">0</span>
+
+TOTAL COINS:
+<span id="menu-total-coins">0</span>
+</div>
+
+<button id="start-btn" class="menu-btn btn-green">
+GAME START
+</button>
+
+<button id="char-btn" class="menu-btn btn-purple">
+CHARACTER
+</button>
+
+<button id="gacha-btn" class="menu-btn btn-orange">
+GACHA (5000C)
+</button>
+</div>
+
+<div id="pause-overlay" class="overlay-screen">
+<div class="modal-box">
+<h2 style="margin-top:0; color:#f1c40f;">
+ゲーム一時停止
+</h2>
+
+<button id="resume-btn" class="menu-btn btn-green" style="width:100%;">
+▶ ゲームを再開
+</button>
+
+<button id="pause-menu-btn" class="menu-btn btn-gray" style="margin-top:10px; width:100%;">
+メインメニューに戻る
+</button>
+</div>
+</div>
+
+<div id="admin-modal" class="overlay-screen">
+<div class="modal-box">
+<h3 style="margin-top:0; color:#e74c3c;">
+管理者コマンド入力
+</h3>
+
+<input type="text" id="admin-input" placeholder="例: setskill red 6">
+
+<div id="admin-msg"></div>
+
+<button id="exec-admin-btn" class="menu-btn btn-red" style="width:100%;">
+実行
+</button>
+
+<button id="close-admin-btn" class="menu-btn btn-gray" style="margin-top:10px; width:100%;">
+閉じる
+</button>
+</div>
+</div>
+
+<div id="char-modal" class="overlay-screen">
+<div class="modal-box">
+<h3 style="margin-top:0; color:#f1c40f;">
+マイキャラ選択
+</h3>
+
+<div id="char-list"></div>
+
+<button id="close-char-btn" class="menu-btn btn-gray" style="margin-top:10px; width:100%;">
+戻る
+</button>
+</div>
+</div>
+
+<div id="gacha-modal" class="overlay-screen">
+<div class="modal-box">
+<h3 style="margin-top:0; color:#f1c40f;">
+キャラガチャ
+</h3>
+
+<div style="font-size:13px; color:#bdc3c7;">
+1回 5000コイン / 重複でSLv進行 (計15体でMAX)
+</div>
+
+<div id="gacha-result-text">
+キャラを獲得しよう！
+</div>
+
+<button id="pull-gacha-btn" class="menu-btn btn-orange" style="width:100%;">
+引く！
+</button>
+
+<button id="close-gacha-btn" class="menu-btn btn-gray" style="margin-top:10px; width:100%;">
+閉じる
+</button>
+</div>
+</div>
+
+<div id="fever-popup">
+FEVER!!
+</div>
+
+<div id="skill-popup">
+SKILL!!
+</div>
+
+<div id="game-over-overlay" class="overlay-screen">
+<h2 style="color:#ff3366; margin-bottom:5px;">
+TIME UP!
+</h2>
+
+<div class="stats-box">
+SCORE:
+<span id="result-score">0</span>
+
+GET COINS:
+<span id="result-coins">0</span>
+</div>
+
+<button id="restart-btn" class="menu-btn btn-blue">
+もう一度
+</button>
+
+<button id="to-menu-btn" class="menu-btn btn-gray">
+メニューへ
+</button>
+</div>
+</div>
+
+<div id="bottom-ui">
+<button id="skill-btn">
+<div id="skill-char-name">
+RED
+</div>
+
+<span id="skill-text">
+0%
+</span>
+</button>
+
+<div id="gauge-area">
+<div id="fever-label">
+FEVER GAUGE
+</div>
+
+<div id="fever-bg">
+<div id="fever-bar"></div>
+</div>
+</div>
+
+<button id="item-btn" title="ツムの種類を5個から4個にするアイテム (使用コスト: 300コイン)">
+<span>5→4</span>
+<span style="font-size:9px; color:#f1c40f;">300C</span>
+</button>
+
+<button id="shuffle-btn" title="シャッフル">
+🌀
+</button>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const levelEl = document.getElementById('user-level');
+const expBar = document.getElementById('exp-bar');
+const timeEl = document.getElementById('time');
+const scoreEl = document.getElementById('score');
+const coinsEl = document.getElementById('coins');
+const pauseBtn = document.getElementById('pause-btn');
+
+const feverBar = document.getElementById('fever-bar');
+const feverLabel = document.getElementById('fever-label');
+const feverPopup = document.getElementById('fever-popup');
+const skillPopup = document.getElementById('skill-popup');
+
+const gameContainer = document.getElementById('game-container');
+
+const mainMenuOverlay = document.getElementById('main-menu-overlay');
+const gameOverOverlay = document.getElementById('game-over-overlay');
+const charModal = document.getElementById('char-modal');
+const gachaModal = document.getElementById('gacha-modal');
+const adminModal = document.getElementById('admin-modal');
+const pauseOverlay = document.getElementById('pause-overlay');
+const resumeBtn = document.getElementById('resume-btn');
+const pauseMenuBtn = document.getElementById('pause-menu-btn');
+const menuTitle = document.getElementById('menu-title');
+const startBtn = document.getElementById('start-btn');
+const charBtn = document.getElementById('char-btn');
+const gachaBtn = document.getElementById('gacha-btn');
+const restartBtn = document.getElementById('restart-btn');
+const toMenuBtn = document.getElementById('to-menu-btn');
+const pullGachaBtn = document.getElementById('pull-gacha-btn');
+const closeGachaBtn = document.getElementById('close-gacha-btn');
+const closeCharBtn = document.getElementById('close-char-btn');
+const adminInput = document.getElementById('admin-input');
+const adminMsg = document.getElementById('admin-msg');
+const execAdminBtn = document.getElementById('exec-admin-btn');
+const closeAdminBtn = document.getElementById('close-admin-btn');
+const menuHighScoreEl = document.getElementById('menu-high-score');
+const menuTotalCoinsEl = document.getElementById('menu-total-coins');
+const resultScoreEl = document.getElementById('result-score');
+const resultCoinsEl = document.getElementById('result-coins');
+const gachaResultText = document.getElementById('gacha-result-text');
+const charListEl = document.getElementById('char-list');
+const skillBtn = document.getElementById('skill-btn');
+const skillText = document.getElementById('skill-text');
+const skillCharName = document.getElementById('skill-char-name');
+const shuffleBtn = document.getElementById('shuffle-btn');
+const itemBtn = document.getElementById('item-btn');
+
+// --- BGM / 音声合成用の簡易Web Audio API実装 ---
+let audioCtx = null;
+let bgmInterval = null;
+let isBgmPlaying = false;
+
+function initAudio() {
+if (!audioCtx) {
+audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+if (audioCtx.state === 'suspended') {
+audioCtx.resume();
+}
+}
+
+// 簡単なポンッという効果音（チェーン時など）
+function playPopSound(freq = 440) {
+if (!audioCtx) return;
+try {
+let osc = audioCtx.createOscillator();
+let gain = audioCtx.createGain();
+osc.type = 'sine';
+osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + 0.1);
+gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + 0.1);
+} catch(e) {}
+}// BGM（簡易シーケンサーによるループ演奏）
+function startBGM(isFeverMode = false) {
+initAudio();
+stopBGM();
+isBgmPlaying = true;
+
+// メジャースケール等の音階周波数 (Hz)
+const normalMelody = [261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66];
+const feverMelody = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 880.00, 783.99];
+let melody = isFeverMode ? feverMelody : normalMelody;
+let speed = isFeverMode ? 180 : 300;
+let index = 0;
+
+bgmInterval = setInterval(() => {
+if (!isBgmPlaying || !audioCtx) return;
+try {
+let osc = audioCtx.createOscillator();
+let gain = audioCtx.createGain();
+osc.type = isFeverMode ? 'square' : 'triangle';
+osc.frequency.setValueAtTime(melody[index], audioCtx.currentTime);
+
+gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+gain.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + (speed / 1000) * 0.8);
+
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime + (speed / 1000) * 0.9);
+
+index = (index + 1) % melody.length;
+} catch(e) {}
+}, speed);
+}
+
+function stopBGM() {
+isBgmPlaying = false;
+if (bgmInterval) {
+clearInterval(bgmInterval);
+bgmInterval = null;
+}
+}
+
+
+const COLORS = [
+'#e74c3c',
+'#3498db',
+'#2ecc71',
+'#f1c40f',
+'#9b59b6'
+];
+
+const CHARACTERS = [
+{
+id: 'red',
+name: 'レッド',
+colorIdx: 0,
+maxLevel: 6,
+desc: 'ランダムなツムを大量に消去。'
+},
+{
+id: 'blue',
+name: 'ブルー',
+colorIdx: 1,
+maxLevel: 6,
+desc: '画面中央から広い範囲を一気に消去。'
+},
+{
+id: 'green',
+name: 'グリーン',
+colorIdx: 2,
+maxLevel: 6,
+desc: '画面をシャッフルしたあと、複数のボムを生成。'
+},
+{
+id: 'yellow',
+name: 'イエロー',
+colorIdx: 3,
+maxLevel: 6,
+desc: '雷がランダムな場所を走り、その周辺を消す。'
+},
+{
+id: 'purple',
+name: 'パープル',
+colorIdx: 4,
+maxLevel: 6,
+desc: '特殊ボムを生成！'
+}
+];
+
+const REQ_DUPLICATES = [1, 2, 3, 4, 5];
+
+let highScore = parseInt(localStorage.getItem('tsum_high_score') || '0');
+let totalCoins = parseInt(localStorage.getItem('tsum_coins') || '0');
+
+const DEFAULT_CHAR_LEVELS = { red: 1, blue: 1, green: 1, yellow: 1, purple: 1 };
+const DEFAULT_CHAR_PROGRESS = { red: 0, blue: 0, green: 0, yellow: 0, purple: 0 };
+
+function loadJsonData(key, fallback) {
+try {
+const saved = localStorage.getItem(key);
+return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(fallback));
+} catch (e) {
+return JSON.parse(JSON.stringify(fallback));
+}
+}
+
+let unlockedChars = loadJsonData('tsum_chars', ['red']);
+let selectedCharId = localStorage.getItem('tsum_selected_char') || 'red';
+let userLevel = parseInt(localStorage.getItem('tsum_user_level') || '1');
+let userExp = parseInt(localStorage.getItem('tsum_user_exp') || '0');
+let charLevels = loadJsonData('tsum_char_levels', DEFAULT_CHAR_LEVELS);
+let charProgress = loadJsonData('tsum_char_progress', DEFAULT_CHAR_PROGRESS);
+
+CHARACTERS.forEach(c => {
+if (!unlockedChars.includes(c.id) && c.id === 'red') {
+unlockedChars.push(c.id);
+}
+if (typeof charLevels[c.id] !== 'number') charLevels[c.id] = 1;
+if (typeof charProgress[c.id] !== 'number') charProgress[c.id] = 0;
+});
+
+if (!CHARACTERS.some(c => c.id === selectedCharId) || !unlockedChars.includes(selectedCharId)) {
+selectedCharId = 'red';
+}
+
+const MAX_BALLS = 45;
+const RADIUS = 25;
+const BOMB_RADIUS = 32;
+const MAX_SKILL = 100;
+
+let balls = [];
+let selectedBalls = [];
+let popups = [];
+let lightnings = [];
+let isDragging = false;
+let score = 0;
+let gameCoins = 0;
+let timeLeft = 60;
+let isGameOver = true;
+let isPaused = false;
+let gameEarnedExp = 0;
+
+let useItem5to4 = false;
+let activeColors = [];
+
+const MAX_EXP_PER_GAME = 800;
+const MAX_LEVEL = 1000;
+
+let feverGauge = 0;
+let isFever = false;
+let feverTimer = 0;
+let feverEndTime = 0;
+let feverInterval = null;
+
+let skillGauge = 0;
+let mainTimer = null;
+let spawnerInterval = null;
+let animFrameId = null;
+
+let titleTapCount = 0;
+let titleTapResetTimer = null;
+
+class Ball {
+constructor(x, y, colorIndex, isBomb = false, bombType = 'normal') {
+this.x = x;
+this.y = y;
+this.vx = (Math.random() - 0.5) * 1.0;
+this.vy = Math.random() * 3 + 2;
+this.radius = isBomb ? BOMB_RADIUS : RADIUS;
+this.isBomb = isBomb;
+this.bombType = bombType;
+this.colorIndex = colorIndex;
+this.color = isBomb ? '#333333' : activeColors[colorIndex];
+}
+
+update() {
+this.vy += 0.55;
+this.x += this.vx;
+this.y += this.vy;
+this.vx *= 0.95;
+this.vy *= 0.95;
+
+if (this.x - this.radius < 0) {
+this.x = this.radius;
+if (this.vx < 0) this.vx *= -0.2;
+}
+if (this.x + this.radius > canvas.width) {
+this.x = canvas.width - this.radius;
+if (this.vx > 0) this.vx *= -0.2;
+}
+if (this.y - this.radius < 0) {
+this.y = this.radius;
+if (this.vy < 0) this.vy *= -0.3;
+}
+if (this.y + this.radius > canvas.height) {
+this.y = canvas.height - this.radius;
+if (this.vy > 0) this.vy *= -0.1;
+this.vx *= 0.8;
+}
+}draw() {
+ctx.beginPath();
+ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+
+if (this.isBomb) {
+if (this.bombType === 'exp') {
+ctx.fillStyle = '#8e44ad';
+ctx.fill();
+ctx.strokeStyle = '#f1c40f';
+ctx.lineWidth = 3;
+ctx.stroke();
+ctx.fillStyle = '#ffffff';
+ctx.font = 'bold 13px sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('EXP', this.x, this.y);
+} else if (this.bombType === 'time') {
+ctx.fillStyle = '#27ae60';
+ctx.fill();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.stroke();
+ctx.fillStyle = '#ffffff';
+ctx.font = 'bold 12px sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('+2s', this.x, this.y);
+} else {
+ctx.fillStyle = '#2c3e50';
+ctx.fill();
+ctx.strokeStyle = '#f1c40f';
+ctx.lineWidth = 3;
+ctx.stroke();
+ctx.fillStyle = '#f1c40f';
+ctx.font = 'bold 12px sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.fillText('BOMB', this.x, this.y);
+}
+} else {
+ctx.fillStyle = this.color;
+ctx.fill();
+
+ctx.beginPath();
+ctx.arc(this.x - 6, this.y - 6, this.radius / 3.5, 0, Math.PI * 2);
+ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+ctx.fill();
+}
+
+if (selectedBalls.includes(this)) {
+ctx.beginPath();
+ctx.arc(this.x, this.y, this.radius + 4, 0, Math.PI * 2);
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 4;
+ctx.stroke();
+}
+}
+}
+
+function resolveCollisions() {
+for (let k = 0; k < 15; k++) {
+for (let i = 0; i < balls.length; i++) {
+let b = balls[i];
+if (b.x - b.radius < 0) b.x = b.radius;
+if (b.x + b.radius > canvas.width) b.x = canvas.width - b.radius;
+if (b.y - b.radius < 0) b.y = b.radius;
+if (b.y + b.radius > canvas.height) b.y = canvas.height - b.radius;
+
+for (let j = i + 1; j < balls.length; j++) {
+let b1 = balls[i];
+let b2 = balls[j];
+let dx = b2.x - b1.x;
+let dy = b2.y - b1.y;
+let dist = Math.hypot(dx, dy);
+let minDist = b1.radius + b2.radius;
+
+if (dist < minDist) {
+if (dist === 0) { dx = 0.1; dy = 0.1; dist = Math.hypot(dx, dy); }
+let overlap = (minDist - dist) * 0.5;
+let nx = dx / dist;
+let ny = dy / dist;
+b1.x -= nx * overlap;
+b1.y -= ny * overlap;
+b2.x += nx * overlap;
+b2.y += ny * overlap;
+
+let kVel = (b1.vx - b2.vx) * nx + (b1.vy - b2.vy) * ny;
+if (kVel > 0) {
+b1.vx -= kVel * nx * 0.5;
+b1.vy -= kVel * ny * 0.5;
+b2.vx += kVel * nx * 0.5;
+b2.vy += kVel * ny * 0.5;
+}
+}
+}
+}
+}
+}
+
+function saveGameData() {
+try {
+localStorage.setItem('tsum_high_score', String(highScore));
+localStorage.setItem('tsum_coins', String(totalCoins));
+localStorage.setItem('tsum_chars', JSON.stringify(unlockedChars));
+localStorage.setItem('tsum_selected_char', String(selectedCharId));
+localStorage.setItem('tsum_user_level', String(userLevel));
+localStorage.setItem('tsum_user_exp', String(userExp));
+localStorage.setItem('tsum_char_levels', JSON.stringify(charLevels));
+localStorage.setItem('tsum_char_progress', JSON.stringify(charProgress));
+} catch (e) {
+console.error('データ保存エラー:', e);
+}
+}
+
+function showTextPopup(text, x, y, color = '#ffea00') {
+popups.push({ text: text, x: x, y: y, color: color, life: 1.0 });
+}
+
+function updateAndDrawPopups(deltaTime) {
+for (let i = popups.length - 1; i >= 0; i--) {
+let p = popups[i];
+p.life -= deltaTime * 1.2;
+p.y -= 1.5;
+if (p.life <= 0) { popups.splice(i, 1); continue; }
+
+ctx.save();
+ctx.globalAlpha = Math.max(0, p.life);
+ctx.font = '900 28px sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+ctx.strokeStyle = '#000000';
+ctx.lineWidth = 6;
+ctx.strokeText(p.text, p.x, p.y);
+ctx.fillStyle = p.color;
+ctx.fillText(p.text, p.x, p.y);
+ctx.restore();
+}
+}
+
+function createLightning(startX, startY, endX, endY) {
+let segments = [];
+let cx = startX;
+let cy = startY;
+let steps = 6;
+let stepY = (endY - startY) / steps;
+for (let i = 0; i < steps; i++) {
+let nextX = cx + (Math.random() - 0.5) * 40;
+let nextY = cy + stepY;
+if (i === steps - 1) { nextX = endX; nextY = endY; }
+segments.push({ x1: cx, y1: cy, x2: nextX, y2: nextY });
+cx = nextX; cy = nextY;
+}
+lightnings.push({ segments: segments, life: 1.0, x: endX, y: endY });
+}function updateAndDrawLightnings(deltaTime) {
+for (let i = lightnings.length - 1; i >= 0; i--) {
+let l = lightnings[i];
+l.life -= deltaTime * 2.5;
+if (l.life <= 0) { lightnings.splice(i, 1); continue; }
+
+ctx.save();
+ctx.globalAlpha = Math.max(0, l.life);
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+ctx.beginPath();
+l.segments.forEach((seg, idx) => {
+if (idx === 0) ctx.moveTo(seg.x1, seg.y1);
+ctx.lineTo(seg.x2, seg.y2);
+});
+ctx.strokeStyle = '#f1c40f';
+ctx.lineWidth = 6 * l.life + 2;
+ctx.stroke();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3 * l.life + 1;
+ctx.stroke();
+ctx.restore();
+}
+}
+
+function getNextLevelExp(level) { return level * 100; }
+
+function updateLevelUI() {
+levelEl.innerText = userLevel;
+if (userLevel >= MAX_LEVEL) {
+userLevel = MAX_LEVEL;
+expBar.style.width = '100%';
+return;
+}
+let nextExp = getNextLevelExp(userLevel);
+let progress = Math.min(100, (userExp / nextExp) * 100);
+expBar.style.width = progress + '%';
+}
+
+function addExp(amount) {
+if (isGameOver || amount <= 0) return;
+if (userLevel >= MAX_LEVEL) { userLevel = MAX_LEVEL; updateLevelUI(); return; }
+userExp += amount;
+let nextExp = getNextLevelExp(userLevel);
+while (userExp >= nextExp && userLevel < MAX_LEVEL) {
+userExp -= nextExp;
+userLevel++;
+nextExp = getNextLevelExp(userLevel);
+totalCoins += 1000;
+}
+if (userLevel >= MAX_LEVEL) { userLevel = MAX_LEVEL; userExp = 0; }
+saveGameData();
+updateLevelUI();
+}
+
+function addScore(amount) {
+if (isGameOver || amount <= 0) return;
+score += amount;
+scoreEl.innerText = score;
+if (gameEarnedExp < MAX_EXP_PER_GAME) {
+let earnedExp = Math.floor(amount * 0.1);
+if (gameEarnedExp + earnedExp > MAX_EXP_PER_GAME) {
+earnedExp = MAX_EXP_PER_GAME - gameEarnedExp;
+}
+gameEarnedExp += earnedExp;
+addExp(earnedExp);
+}
+}
+
+function updateSkillUI() {
+const currentChar = CHARACTERS.find(c => c.id === selectedCharId) || CHARACTERS[0];
+const sLv = charLevels[currentChar.id] || 1;
+skillCharName.innerText = `${currentChar.name}(SLv.${sLv})`;
+
+if (skillGauge >= MAX_SKILL && !isGameOver) {
+skillBtn.classList.add('ready');
+skillText.innerText = 'OK!';
+} else {
+skillBtn.classList.remove('ready');
+skillText.innerText = Math.floor((skillGauge / MAX_SKILL) * 100) + '%';
+}
+}
+
+function addSkill(amount) {
+if (isGameOver) return;
+skillGauge = Math.min(MAX_SKILL, skillGauge + amount);
+updateSkillUI();
+}
+
+function shuffleBalls() {
+if (isGameOver || balls.length === 0) return;
+playPopSound(300);
+balls.forEach(b => {
+b.vx = (Math.random() - 0.5) * 16;
+b.vy = -(Math.random() * 14 + 10);
+});
+}
+
+function useSkill() {
+if (skillGauge < MAX_SKILL || isGameOver || isPaused) return;
+const char = CHARACTERS.find(c => c.id === selectedCharId);
+if (!char) return;
+playPopSound(880);
+let sLv = charLevels[char.id] || 1;
+let removedCount = 0;
+let lastRemovedPos = null;
+
+if (char.id === 'red') {
+const counts = [8, 11, 14, 17, 20, 23];
+let removeTarget = counts[sLv - 1] || 8;
+let normalBalls = balls.filter(b => !b.isBomb);
+for (let i = 0; i < removeTarget && normalBalls.length > 0; i++) {
+let idx = Math.floor(Math.random() * normalBalls.length);
+let target = normalBalls.splice(idx, 1)[0];
+lastRemovedPos = { x: target.x, y: target.y };
+balls = balls.filter(b => b !== target);
+removedCount++;
+}
+} else if (char.id === 'blue') {
+const counts = [17, 20, 23, 26, 29, 32];
+let removeTarget = counts[sLv - 1] || 17;
+let normalBalls = balls.filter(b => !b.isBomb);
+for (let i = 0; i < removeTarget && normalBalls.length > 0; i++) {
+let idx = Math.floor(Math.random() * normalBalls.length);
+let target = normalBalls.splice(idx, 1)[0];
+lastRemovedPos = { x: target.x, y: target.y };
+balls = balls.filter(b => b !== target);
+removedCount++;
+}
+} else if (char.id === 'green') {
+balls.forEach(b => {
+b.vx = (Math.random() - 0.5) * 12;
+b.vy = -(Math.random() * 12 + 8);
+});
+const bombCounts = [2, 3, 4, 5, 6, 7];
+let bombNum = bombCounts[sLv - 1] || 2;
+for (let i = 0; i < bombNum; i++) {
+let rx = (canvas.width / (bombNum + 1)) * (i + 1);
+let ry = 150 + (canvas.height - 150) * 0.4;
+balls.push(new Ball(rx, ry, -1, true, 'normal'));
+}
+} else if (char.id === 'yellow') {
+const counts = [2, 2, 3, 3, 4, 4];
+let lightningCount = counts[sLv - 1] || 2;
+let targetRadius = 60 + (sLv * 5);
+for (let i = 0; i < lightningCount; i++) {
+let normalBalls = balls.filter(b => !b.isBomb);
+if (normalBalls.length === 0) break;
+let target = normalBalls[Math.floor(Math.random() * normalBalls.length)];
+createLightning(target.x, -50, target.x, target.y);
+lastRemovedPos = { x: target.x, y: target.y };
+balls = balls.filter(b => {
+let dist = Math.hypot(b.x - target.x, b.y - target.y);
+if (dist < targetRadius && !b.isBomb) {
+removedCount++;
+return false;
+}
+return true;
+});
+}
+let bombChance = 0.2 + (sLv * 0.1);
+if (Math.random() < bombChance && balls.length > 0) {
+let lastB = balls[Math.floor(Math.random() * balls.length)];
+balls.push(new Ball(lastB.x, lastB.y, -1, true, 'normal'));
+}
+} else if (char.id === 'purple') {
+const counts = [2, 3, 4, 5, 6, 7];
+let totalBombs = counts[sLv - 1] || 2;
+let ry = 150 + (canvas.height - 150) * 0.5;
+for (let i = 0; i < totalBombs; i++) {
+let rx = (canvas.width / (totalBombs + 1)) * (i + 1);
+let rand = Math.random();
+let bType = rand < 0.7 ? 'exp' : 'time';
+balls.push(new Ball(rx, ry, -1, true, bType));
+}
+}if (removedCount > 0) {
+let earnedScore = removedCount * 150 * (isFever ? 3 : 1);
+addScore(earnedScore);
+addFever(removedCount * 4);
+addCoins(Math.floor(removedCount * 1.5));
+showTextPopup(`${removedCount} ERASED!`, canvas.width / 2, 150 + (canvas.height - 150) / 2, '#ffea00');
+if (lastRemovedPos) {
+balls.push(new Ball(lastRemovedPos.x, lastRemovedPos.y, -1, true, 'normal'));
+}
+}
+skillGauge = 0;
+updateSkillUI();
+}
+
+function addCoins(amount) {
+if (amount <= 0 || isGameOver) return;
+gameCoins += amount;
+coinsEl.innerText = gameCoins;
+}
+
+function pullGacha() {
+if (totalCoins < 5000) {
+gachaResultText.innerText = "コインが足りません！\n(必要: 5000コイン)";
+return;
+}
+totalCoins -= 5000;
+saveGameData();
+menuTotalCoinsEl.innerText = totalCoins.toLocaleString();
+gachaResultText.innerText = "ガチャを回しています...";
+pullGachaBtn.disabled = true;
+
+setTimeout(() => {
+let picked = CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)];
+let currentLv = charLevels[picked.id] || 1;
+let currentProg = charProgress[picked.id] || 0;
+
+if (!unlockedChars.includes(picked.id)) {
+unlockedChars.push(picked.id);
+charLevels[picked.id] = 1;
+charProgress[picked.id] = 0;
+gachaResultText.innerText = `✨ NEWキャラ解放! ✨\n【${picked.name}】`;
+} else if (currentLv < picked.maxLevel) {
+currentProg++;
+let reqProg = REQ_DUPLICATES[currentLv - 1];
+if (currentProg >= reqProg) {
+currentLv++;
+currentProg = 0;
+charLevels[picked.id] = currentLv;
+charProgress[picked.id] = 0;
+if (currentLv === picked.maxLevel) {
+gachaResultText.innerText = `🎉 SLv.MAX 達成!! 🎉\n【${picked.name}】 (SLv.6)`;
+} else {
+gachaResultText.innerText = `🎉 スキルLv.UP! 🎉\n【${picked.name}】 (SLv.${currentLv})`;
+}
+} else {
+charProgress[picked.id] = currentProg;
+gachaResultText.innerText = `【${picked.name}】獲得!\nSLv.${currentLv} (${currentProg}/${reqProg})`;
+}
+} else {
+totalCoins += 2000;
+gachaResultText.innerText = `【${picked.name}】(SLv.MAX)\n2000コイン還元されました！`;
+}
+saveGameData();
+menuTotalCoinsEl.innerText = totalCoins.toLocaleString();
+pullGachaBtn.disabled = false;
+}, 800);
+}
+
+function renderCharList() {
+charListEl.innerHTML = '';
+CHARACTERS.forEach(c => {
+const isUnlocked = unlockedChars.includes(c.id);
+const isSelected = selectedCharId === c.id;
+const sLv = charLevels[c.id] || 1;
+const prog = charProgress[c.id] || 0;
+let levelText = '';
+
+if (isUnlocked) {
+if (sLv >= c.maxLevel) {
+levelText = '<span style="color:#ff007f; font-size:12px; font-weight:bold;">SLv.MAX</span>';
+} else {
+let req = REQ_DUPLICATES[sLv - 1];
+levelText = `<span style="color:#f1c40f; font-size:12px;">SLv.${sLv} (${prog}/${req})</span>`;
+}
+}
+
+const div = document.createElement('div');
+div.className = 'char-item' + (isUnlocked ? '' : ' locked') + (isSelected ? ' selected' : '');
+
+let skillDetail = '';
+if (c.id === 'red') {
+const counts = [8, 11, 14, 17, 20, 23];
+skillDetail = `ランダムなツムを消去 (SLv.${sLv}: ${counts[sLv-1]}個)`;
+} else if (c.id === 'blue') {
+const counts = [17, 20, 23, 26, 29, 32];
+skillDetail = `画面中央から広い範囲を一気に消去 (SLv.${sLv}: ${counts[sLv-1]}個相当)`;
+} else if (c.id === 'green') {
+const counts = [2, 3, 4, 5, 6, 7];
+skillDetail = `シャッフル＆ボム生成 (SLv.${sLv}: ${counts[sLv-1]}個)`;
+} else if (c.id === 'yellow') {
+const counts = [2, 2, 3, 3, 4, 4];
+skillDetail = `雷が落ちて周辺を消去 (SLv.${sLv}: 雷${counts[sLv-1]}本)`;
+} else if (c.id === 'purple') {
+const counts = [2, 3, 4, 5, 6, 7];
+skillDetail = `特殊ボム生成 (70%EXP/30%TIME) (SLv.${sLv}: ${counts[sLv-1]}個)`;
+}div.innerHTML = `
+<div class="char-icon" style="background:${COLORS[c.colorIdx]};"></div>
+<div class="char-info">
+<div class="char-name">${c.name} ${levelText} ${isSelected ? '(選択中)' : ''}</div>
+<div class="char-skill">${skillDetail}</div>
+</div>
+${isUnlocked && !isSelected ? `<button class="select-char-btn" data-id="${c.id}">選択</button>` : ''}
+`;
+charListEl.appendChild(div);
+});
+
+document.querySelectorAll('.select-char-btn').forEach(btn => {
+btn.addEventListener('click', (e) => {
+const newCharId = e.target.getAttribute('data-id');
+if (unlockedChars.includes(newCharId)) {
+selectedCharId = newCharId;
+saveGameData();
+}
+renderCharList();
+updateSkillUI();
+});
+});
+}
+
+function startGame() {
+mainMenuOverlay.classList.remove('show');
+gameOverOverlay.classList.remove('show');
+initGame();
+startBGM(false); // ゲーム開始時にBGM再生
+}
+
+function showMainMenu() {
+if (mainTimer) clearInterval(mainTimer);
+if (spawnerInterval) clearInterval(spawnerInterval);
+if (animFrameId) cancelAnimationFrame(animFrameId);
+if (feverInterval) { clearInterval(feverInterval); feverInterval = null; }
+stopBGM(); // メニューに戻ったらBGM停止
+
+isGameOver = true;
+isPaused = false;
+pauseOverlay.classList.remove('show');
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+if (gameCoins > 0) {
+totalCoins += gameCoins;
+if (score > highScore) highScore = score;
+saveGameData();
+gameCoins = 0;
+}
+
+menuHighScoreEl.innerText = highScore.toLocaleString();
+menuTotalCoinsEl.innerText = totalCoins.toLocaleString();
+updateLevelUI();
+gameOverOverlay.classList.remove('show');
+mainMenuOverlay.classList.add('show');
+}
+
+function initGame() {
+if (mainTimer) clearInterval(mainTimer);
+if (spawnerInterval) clearInterval(spawnerInterval);
+if (animFrameId) cancelAnimationFrame(animFrameId);
+if (feverInterval) { clearInterval(feverInterval); feverInterval = null; }
+
+if (useItem5to4) {
+if (totalCoins >= 300) {
+totalCoins -= 300;
+let shuffledColors = [...COLORS].sort(() => Math.random() - 0.5);
+activeColors = shuffledColors.slice(0, 4);
+coinsEl.innerText = gameCoins;
+saveGameData();
+} else {
+useItem5to4 = false;
+itemBtn.classList.remove('active');
+activeColors = [...COLORS];
+}
+} else {
+activeColors = [...COLORS];
+}
+
+balls = [];
+selectedBalls = [];
+popups = [];
+lightnings = [];
+isDragging = false;
+score = 0;
+gameCoins = 0;
+timeLeft = 60;
+isGameOver = false;
+isPaused = false;
+pauseOverlay.classList.remove('show');
+gameEarnedExp = 0;
+feverGauge = 0;
+isFever = false;
+feverTimer = 0;
+skillGauge = 0;
+
+updateSkillUI();
+updateLevelUI();
+scoreEl.innerText = score;
+coinsEl.innerText = gameCoins;
+timeEl.innerText = timeLeft;
+feverBar.style.width = '0%';
+feverBar.classList.remove('active');
+gameContainer.classList.remove('fever');
+feverLabel.innerText = 'FEVER GAUGE';
+feverLabel.style.color = '#e67e22';
+gameOverOverlay.classList.remove('show');
+feverPopup.classList.remove('show');
+skillPopup.classList.remove('show');
+
+for (let i = 0; i < MAX_BALLS; i++) {
+let colorIndex = Math.floor(Math.random() * activeColors.length);
+let x = Math.random() * (canvas.width - 60) + 30;
+let y = 30 + (i * 3);
+balls.push(new Ball(x, y, colorIndex));
+}
+
+mainTimer = setInterval(() => {
+if (isPaused || isGameOver) return;
+if (timeLeft > 0) {
+timeLeft--;
+timeEl.innerText = timeLeft;
+} else {
+endGame();
+}
+}, 1000);
+
+spawnerInterval = setInterval(() => {
+if (!isGameOver && balls.length < MAX_BALLS) {
+let colorIndex = Math.floor(Math.random() * activeColors.length);
+let x = Math.random() * (canvas.width - 60) + 30;
+balls.push(new Ball(x, 30, colorIndex));
+}
+}, 50);
+
+lastTime = performance.now();
+loop(lastTime);
+}
+
+function endGame() {
+isGameOver = true;
+clearInterval(mainTimer);
+clearInterval(spawnerInterval);
+if (feverInterval) { clearInterval(feverInterval); feverInterval = null; }
+stopBGM(); // ゲームオーバーでBGM停止
+selectedBalls = [];
+isDragging = false;
+updateSkillUI();
+totalCoins += gameCoins;
+if (score > highScore) highScore = score;
+saveGameData();
+resultScoreEl.innerText = score.toLocaleString();
+resultCoinsEl.innerText = gameCoins.toLocaleString();
+gameOverOverlay.classList.add('show');
+}function addFever(amount) {
+if (isGameOver || isFever) return;
+feverGauge = Math.min(100, feverGauge + amount);
+feverBar.style.width = feverGauge + '%';
+if (feverGauge >= 100) startFever();
+}
+
+function startFever() {
+if (isFever) return;
+isFever = true;
+startBGM(true); // フィーバー中はBGMテンポアップ
+timeLeft += 3;
+timeEl.innerText = timeLeft;
+showTextPopup('+3 SECONDS!', canvas.width / 2, canvas.height / 2, '#ff007f');
+feverTimer = 10;
+feverEndTime = performance.now() + 10000;
+feverBar.style.width = '100%';
+gameContainer.classList.add('fever');
+feverBar.classList.add('active');
+feverLabel.innerText = 'FEVER TIME!';
+feverLabel.style.color = '#f1c40f';
+
+if (feverInterval) clearInterval(feverInterval);
+
+feverInterval = setInterval(() => {
+if (isPaused || !isFever) return;
+const remaining = Math.max(0, feverEndTime - performance.now());
+feverTimer = remaining / 1000;
+feverBar.style.width = (feverTimer / 10 * 100) + '%';
+
+if (remaining <= 0) {
+clearInterval(feverInterval);
+feverInterval = null;
+isFever = false;
+startBGM(false); // フィーバー終了で通常BGMに戻す
+feverTimer = 0;
+feverGauge = 0;
+gameContainer.classList.remove('fever');
+feverBar.classList.remove('active');
+feverLabel.innerText = 'FEVER GAUGE';
+feverLabel.style.color = '#e67e22';
+feverBar.style.width = '0%';
+}
+}, 50);
+}
+
+function triggerBomb(bomb) {
+let index = balls.indexOf(bomb);
+if (index === -1) return;
+balls.splice(index, 1);
+playPopSound(600);
+let count = 0;
+
+balls = balls.filter(b => {
+let dist = Math.hypot(b.x - bomb.x, b.y - bomb.y);
+if (dist < 85) {
+if (b.isBomb) return true;
+count++;
+return false;
+}
+return true;
+});
+
+let pts = count * 200 * (isFever ? 3 : 1);
+
+if (bomb.bombType === 'time') {
+timeLeft += 2;
+timeEl.innerText = timeLeft;
+addScore(pts);
+addCoins(Math.floor(count * 1.2));
+addFever(count * 3);
+addSkill(count * 4);
+showTextPopup('+2sec!', bomb.x, bomb.y, '#2ecc71');
+} else if (bomb.bombType === 'exp') {
+addExp(200);
+addScore(pts);
+addCoins(Math.floor(count * 1.2));
+addFever(count * 3);
+addSkill(count * 4);
+showTextPopup('+200EXP!', bomb.x, bomb.y, '#9b59b6');
+} else {
+addScore(pts);
+addCoins(Math.floor(count * 1.2));
+addFever(count * 3);
+addSkill(count * 4);
+showTextPopup(`${count} ERASED!`, bomb.x, bomb.y, '#f1c40f');
+}
+}
+
+function getTouchPos(e) {
+let rect = canvas.getBoundingClientRect();
+let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+return {
+x: (clientX - rect.left) * (canvas.width / rect.width),
+y: (clientY - rect.top) * (canvas.height / rect.height)
+};
+}
+
+function handleStart(e) {
+if (isGameOver || isPaused) return;
+let pos = getTouchPos(e);
+for (let b of balls) {
+let dist = Math.hypot(b.x - pos.x, b.y - pos.y);
+if (dist < b.radius * 1.3) {
+if (b.isBomb) {
+triggerBomb(b);
+return;
+}
+isDragging = true;
+selectedBalls = [b];
+break;
+}
+}
+}
+
+function handleMove(e) {
+if (!isDragging || isGameOver || isPaused) return;
+let pos = getTouchPos(e);
+let lastBall = selectedBalls[selectedBalls.length - 1];
+
+for (let b of balls) {
+if (b.isBomb) continue;
+if (b.colorIndex === lastBall.colorIndex && !selectedBalls.includes(b)) {
+let distToLast = Math.hypot(b.x - lastBall.x, b.y - lastBall.y);
+let distToCursor = Math.hypot(b.x - pos.x, b.y - pos.y);
+if (distToLast < RADIUS * 2.6 && distToCursor < RADIUS * 1.5) {
+selectedBalls.push(b);
+playPopSound(400 + selectedBalls.length * 20); // チェーン数に応じて音程が上がる
+break;
+}
+}
+}
+
+if (selectedBalls.length >= 2) {
+let secondLast = selectedBalls[selectedBalls.length - 2];
+let distToSecondLast = Math.hypot(pos.x - secondLast.x, pos.y - secondLast.y);
+if (distToSecondLast < RADIUS * 1.2) {
+selectedBalls.pop();
+}
+}
+}function handleEnd() {
+if (!isDragging || isGameOver || isPaused) return;
+isDragging = false;
+let len = selectedBalls.length;
+
+if (len >= 3) {
+playPopSound(500);
+let multiplier = isFever ? 3 : 1;
+let earnedScore = len * 100 * multiplier;
+addScore(earnedScore);
+addCoins(len >= 4 ? Math.floor(len * 1.5) : 0);
+addFever(len * 3);
+addSkill(len * 4.5);
+
+let lastB = selectedBalls[selectedBalls.length - 1];
+showTextPopup(`${len} CHAIN!!`, lastB.x, lastB.y, isFever ? '#ff007f' : '#ffea00');
+
+balls = balls.filter(b => !selectedBalls.includes(b));
+
+if (len >= 7) {
+let bType = 'normal';
+if (len >= 9) {
+let rand = Math.random();
+if (rand < 0.20) bType = 'time';
+else if (rand < 0.50) bType = 'exp';
+else bType = 'normal';
+}
+balls.push(new Ball(lastB.x, lastB.y, -1, true, bType));
+}
+}
+selectedBalls = [];
+}
+
+canvas.addEventListener('mousedown', handleStart);
+canvas.addEventListener('mousemove', handleMove);
+window.addEventListener('mouseup', handleEnd);
+
+canvas.addEventListener('touchstart', (e) => { handleStart(e); e.preventDefault(); }, { passive: false });
+canvas.addEventListener('touchmove', (e) => { handleMove(e); e.preventDefault(); }, { passive: false });
+window.addEventListener('touchend', handleEnd);
+
+startBtn.addEventListener('click', startGame);
+restartBtn.addEventListener('click', startGame);
+toMenuBtn.addEventListener('click', showMainMenu);
+
+pauseBtn.addEventListener('click', () => {
+if (isGameOver) return;
+isPaused = true;
+pauseOverlay.classList.add('show');
+});
+
+resumeBtn.addEventListener('click', () => {
+isPaused = false;
+pauseOverlay.classList.remove('show');
+});
+
+pauseMenuBtn.addEventListener('click', () => {
+showMainMenu();
+});
+
+charBtn.addEventListener('click', () => {
+renderCharList();
+charModal.classList.add('show');
+});
+
+closeCharBtn.addEventListener('click', () => {
+charModal.classList.remove('show');
+});
+
+gachaBtn.addEventListener('click', () => {
+gachaResultText.innerText = "キャラを獲得しよう！";
+gachaModal.classList.add('show');
+});
+
+closeGachaBtn.addEventListener('click', () => {
+gachaModal.classList.remove('show');
+});
+
+pullGachaBtn.addEventListener('click', pullGacha);
+
+menuTitle.addEventListener('click', () => {
+titleTapCount++;
+if (titleTapResetTimer) clearTimeout(titleTapResetTimer);
+titleTapResetTimer = setTimeout(() => { titleTapCount = 0; }, 1500);
+
+if (titleTapCount >= 5) {
+titleTapCount = 0;
+adminMsg.innerText = "";
+adminInput.value = "";
+adminModal.classList.add('show');
+}
+});
+
+closeAdminBtn.addEventListener('click', () => {
+adminModal.classList.remove('show');
+});
+
+function executeAdminCommand() {
+const inputStr = adminInput.value.trim().toLowerCase();
+const parts = inputStr.split(/\s+/);
+const code = parts[0];
+adminMsg.style.color = "#2ecc71";
+
+if (code === 'setskill') {
+const charId = parts[1];
+const targetLv = parseInt(parts[2]);
+const targetChar = CHARACTERS.find(c => c.id === charId);
+if (!targetChar) {
+adminMsg.style.color = "#e74c3c";
+adminMsg.innerText = "エラー: キャラIDを指定してください";
+return;
+}
+if (isNaN(targetLv) || targetLv < 1 || targetLv > targetChar.maxLevel) {
+adminMsg.style.color = "#e74c3c";
+adminMsg.innerText = `エラー: レベルは1〜${targetChar.maxLevel}`;
+return;
+}
+if (!unlockedChars.includes(charId)) unlockedChars.push(charId);
+charLevels[charId] = targetLv;
+charProgress[charId] = 0;
+adminMsg.innerText = `【${targetChar.name}】のSLv.を ${targetLv} に設定しました！`;
+} else if (code === 'coin99999') {
+totalCoins += 99999;
+adminMsg.innerText = "コインを 99,999 個追加しました！";
+} else if (code === 'unlockall') {
+unlockedChars = CHARACTERS.map(c => c.id);
+adminMsg.innerText = "全キャラクターを解放しました！";
+} else if (code === 'maxall') {
+unlockedChars = CHARACTERS.map(c => c.id);
+CHARACTERS.forEach(c => {
+charLevels[c.id] = c.maxLevel;
+charProgress[c.id] = 0;
+});
+adminMsg.innerText = "全キャラをSLv.MAXにしました！";
+} else if (code === 'score999999') {
+highScore = 999999;
+adminMsg.innerText = "ハイスコアを 999,999 に更新しました！";
+} else if (code === 'resetdata') {
+localStorage.clear();
+highScore = 0; totalCoins = 0; userLevel = 1; userExp = 0;
+unlockedChars = ['red']; selectedCharId = 'red';
+charLevels = { red: 1, blue: 1, green: 1, yellow: 1, purple: 1 };
+charProgress = { red: 0, blue: 0, green: 0, yellow: 0, purple: 0 };
+adminMsg.innerText = "データを完全初期化しました！";
+} else {
+adminMsg.style.color = "#e74c3c";
+adminMsg.innerText = "無効なコードです";
+return;
+}saveGameData();
+menuHighScoreEl.innerText = highScore.toLocaleString();
+menuTotalCoinsEl.innerText = totalCoins.toLocaleString();
+updateLevelUI();
+updateSkillUI();
+adminInput.value = ``;
+}
+
+execAdminBtn.addEventListener('click', executeAdminCommand);
+skillBtn.addEventListener('click', useSkill);
+shuffleBtn.addEventListener('click', shuffleBalls);
+
+itemBtn.addEventListener('click', () => {
+if (!isGameOver) return;
+useItem5to4 = !useItem5to4;
+if (useItem5to4) {
+itemBtn.classList.add('active');
+} else {
+itemBtn.classList.remove('active');
+}
+});
+
+let lastTime = performance.now();
+
+function loop(now) {
+let deltaTime = (now - lastTime) / 1000;
+lastTime = now;
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+resolveCollisions();
+
+balls.forEach(b => {
+if (!isGameOver && !isPaused) {
+b.update();
+}
+b.draw();
+});
+
+if (selectedBalls.length > 1) {
+ctx.beginPath();
+ctx.moveTo(selectedBalls[0].x, selectedBalls[0].y);
+for (let i = 1; i < selectedBalls.length; i++) {
+ctx.lineTo(selectedBalls[i].x, selectedBalls[i].y);
+}
+ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+ctx.lineWidth = 6;
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+ctx.stroke();
+
+let lastB = selectedBalls[selectedBalls.length - 1];
+ctx.save();
+ctx.font = '900 22px sans-serif';
+ctx.textAlign = 'center';
+ctx.textBaseline = 'bottom';
+ctx.strokeStyle = '#000000';
+ctx.lineWidth = 5;
+ctx.strokeText(`${selectedBalls.length} CHAIN`, lastB.x, lastB.y - 30);
+ctx.fillStyle = selectedBalls.length >= 3 ? '#ffea00' : '#ffffff';
+ctx.fillText(`${selectedBalls.length} CHAIN`, lastB.x, lastB.y - 30);
+ctx.restore();
+}
+
+updateAndDrawPopups(deltaTime);
+updateAndDrawLightnings(deltaTime);
+animFrameId = requestAnimationFrame(loop);
+}
+
+menuHighScoreEl.innerText = highScore.toLocaleString();
+menuTotalCoinsEl.innerText = totalCoins.toLocaleString();
+updateLevelUI();
+updateSkillUI();
+
+});
+</script>
+</body>
+</html>
